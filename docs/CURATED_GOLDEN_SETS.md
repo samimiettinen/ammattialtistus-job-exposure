@@ -39,7 +39,7 @@ A profile or card is validated only when `status === "panel_reviewed"` **and** `
 
 ## Sources
 
-`sources` are renderable. `researchOnlyRefs` are not, and exist so O*NET/SOC provenance can be retained honestly for editors without reaching the UI — the product rule forbids presenting US classifications as a description of the Finnish labour market.
+`sources` are renderable. `researchOnlyRefs` are not (`publicProfile` strips them before the page is rendered, so they do not appear in the page source either), and exist so O*NET/SOC provenance can be retained honestly for editors without reaching the UI — the product rule forbids presenting US classifications as a description of the Finnish labour market.
 
 A `site`-precision reference is also kept out of the rendered list. The developer set's own critique log flagged that its ESCO reference is front-page only with no per-occupation URI; presenting it as an anchor would repeat that weakness instead of recording it. The UI says so rather than showing nothing.
 

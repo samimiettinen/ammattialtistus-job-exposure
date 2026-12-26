@@ -86,6 +86,26 @@ export function renderableSources(sources: CuratedSource[]): CuratedSource[] {
   return sources.filter((source) => !forbiddenInUi(source) && source.precision !== "site");
 }
 
+/**
+ * Drops editor-only references before a profile crosses to the client. Props
+ * of a client component are serialized into the page HTML, so a field the UI
+ * never renders would still be published in the page source.
+ */
+export function publicProfile(profile: CuratedProfile): CuratedProfile {
+  return {
+    ...profile,
+    researchOnlyRefs: [],
+    tasks: profile.tasks.map((task) => ({ ...task, researchOnlyRefs: [] })),
+  };
+}
+
+/** Card text is Finnish only, but the profile name exists in all three locales. */
+export function profileName(profile: CuratedProfile, locale: string): string {
+  if (locale === "sv") return profile.nameSv;
+  if (locale === "en") return profile.nameEn;
+  return profile.nameFi;
+}
+
 /** A profile or task is only "validated" when a panel actually reviewed it. */
 export function isValidated(item: { status: string; validatedBy: number }): boolean {
   return item.status === "panel_reviewed" && item.validatedBy >= 1;

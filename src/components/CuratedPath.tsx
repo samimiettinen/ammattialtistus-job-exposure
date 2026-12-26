@@ -1,8 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ProvenanceTag } from "@/components/ProvenanceTag";
-import { isAxisStale, isValidated, renderableSources } from "@/lib/curated-view";
+import { isAxisStale, isValidated, profileName, renderableSources } from "@/lib/curated-view";
 import type { CuratedAxis, CuratedProfile, CuratedTask } from "@/lib/schemas";
 
 /**
@@ -86,6 +86,7 @@ function TaskCard({
 
 export function CuratedPath({ profile }: { profile: CuratedProfile }) {
   const t = useTranslations();
+  const locale = useLocale();
   const validated = isValidated(profile);
   const sources = renderableSources(profile.sources);
   const withBoth = profile.tasks.filter(
@@ -100,7 +101,7 @@ export function CuratedPath({ profile }: { profile: CuratedProfile }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={`curated-${profile.profileId}`} className="font-serif text-lg text-[#0b3f3c]">
-          {t("curated.title")}: {profile.nameFi}
+          {t("curated.title")}: {profileName(profile, locale)}
         </h3>
         <ProvenanceTag kind={validated ? "curated" : "curatedDraft"} />
       </div>

@@ -9,6 +9,8 @@ import {
   curatedProfilesForOccupation,
   isAxisStale,
   isValidated,
+  profileName,
+  publicProfile,
   renderableSources,
   tasksForModules,
 } from "../src/lib/curated-view";
@@ -176,6 +178,23 @@ describe("validation gate", () => {
 });
 
 describe("client safety", () => {
+  it("strips editor-only references before a profile is sent to the browser", () => {
+    for (const profile of loadCuratedProfiles()) {
+      const sent = JSON.stringify(publicProfile(profile));
+      for (const banned of CURATED_UI_FORBIDDEN_HOSTS) expect(sent).not.toContain(banned);
+      expect(publicProfile(profile).tasks).toHaveLength(profile.tasks.length);
+    }
+    const page = fs.readFileSync(path.join(process.cwd(), "src", "app", "[locale]", "page.tsx"), "utf8");
+    expect(page).toContain("loadCuratedProfiles().map(publicProfile)");
+  });
+
+  it("names the profile in the reader's language", () => {
+    const profile = loadCuratedProfiles()[0];
+    expect(profileName(profile, "fi")).toBe(profile.nameFi);
+    expect(profileName(profile, "sv")).toBe(profile.nameSv);
+    expect(profileName(profile, "en")).toBe(profile.nameEn);
+  });
+
   it("keeps node built-ins out of the module a client component imports", () => {
     // src/components/CuratedPath.tsx and DetailPanel.tsx import curated-view.
     // Pulling node:fs in through it would bundle it into the browser build.
